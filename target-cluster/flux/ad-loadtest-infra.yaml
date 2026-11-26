@@ -1,0 +1,44 @@
+# The AD load tester's AWS infrastructure, the Terraform objects in the AD-loadtest repository's infra/aws/flux
+# folder, applied by tofu-controller, which is deployed by core-eks: Windows Server domain controllers in the EKS
+# cluster's VPC. The Terraform objects' backend configuration and variables use the tf-config ConfigMap's settings,
+# see mac-k8s resources/eks-tf-config.yaml. Destroy them with the AD-loadtest repository's bin/aws-teardown.sh
+# before tearing down the cluster
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: ad-loadtest
+  namespace: flux-system
+spec:
+  interval: 5m0s
+  url: https://github.com/pc-dae/AD-loadtest
+  ref:
+    branch: main
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: ad-loadtest-infra
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: core-eks
+  interval: 5m0s
+  retryInterval: 30s
+  timeout: 2m
+  path: ./infra/aws/flux
+  # Pruning the Terraform object destroys the domain controllers, use the AD-loadtest bin/aws-teardown.sh
+  prune: true
+  # Creating the domain controllers takes longer than the Kustomization timeout
+  wait: false
+  sourceRef:
+    kind: GitRepository
+    name: ad-loadtest
+  postBuild:
+    substitute:
+      # Domain controllers, 1 or 2; their instance type; and the users seeded, which must match the app's users.count
+      ad_dc_count: "2"
+      ad_instance_type: t3.medium
+      ad_user_count: "500"
+    substituteFrom:
+      - kind: ConfigMap
+        name: tf-config

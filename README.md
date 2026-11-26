@@ -1,3 +1,80 @@
+> **Confidentiality:** Internal
+> **Document status:** DRAFT - UNREVIEWED
+
+# aws-ad-loadtest
+
+Cluster configuration for the [AD authentication load tester](https://github.com/pc-dae/AD-loadtest). It uses the [mac-k8s](https://github.com/pc-dae-gitops/mac-k8s) scripts, the same way [aws-eks-voters](https://github.com/pc-dae-gitops/aws-eks-voters) does for voters.
+
+| Folder | Cluster | What it runs |
+|---|---|---|
+| `local-cluster` | kind on the Mac | Flux, Vault, tofu-controller, and the load tester against an in-cluster **Samba AD DC** |
+| `target-cluster` | Optional **EKS** in AWS, created by tofu-controller on the kind cluster | The load tester against **Windows Server domain controllers** built by Terraform from AD-loadtest's `infra/aws` |
+
+## Local cluster
+
+Add the ingress hosts to `/etc/hosts`, then deploy:
+
+```text
+127.0.0.1  ad-loadtest.kubernetes.local.internal ad-loadtest-grafana.kubernetes.local.internal
+```
+
+```bash
+direnv allow
+setup.sh --kind
+```
+
+The web UI is at https://ad-loadtest.kubernetes.local.internal and Grafana at https://ad-loadtest-grafana.kubernetes.local.internal.
+
+## AWS target cluster (optional)
+
+The AWS account is a sandbox lease limited to **6 days and $75**, so the AWS environment is meant to be created, used and torn down, as often as needed. Every lease is rebuilt from git.
+
+**Bring it up** (log in first with `aws sso login --profile sandbox`):
+
+```bash
+setup.sh --kind --target eks
+```
+
+This does the following:
+
+1. Creates the S3 state backend.
+2. Creates EKS with two t3.large nodes. The sizing is in `.envrc`.
+3. Bootstraps the cluster from `target-cluster`.
+4. `target-cluster/flux/ad-loadtest-infra.yaml` applies AD-loadtest's `infra/aws/flux`, and tofu-controller then creates two Windows Server 2022 domain controllers in the EKS VPC's private subnets.
+   - **DC1** creates the `lab.local` forest, installs an enterprise CA for LDAPS, and seeds 500 users. **DC2** joins as a replica.
+   - This takes **about 30–45 minutes** after the cluster is up.
+5. The `ad-loadtest` app (`target-cluster/apps/inputs/apps.yaml`) waits for the Terraform-generated passwords, then starts.
+
+The UI and Grafana are on `ad-loadtest.<ingress IP>.nip.io` and `ad-loadtest-grafana.<ingress IP>.nip.io`. Access is restricted to this machine's IP.
+
+**Check what's running and costing money**, from the AD-loadtest repository:
+
+```bash
+bin/aws-status.sh
+```
+
+**Tear it down when idle.** The order matters, because the domain controllers live in the EKS VPC:
+
+```bash
+cd target-cluster && ../../../pc-dae/AD-loadtest/bin/aws-teardown.sh   # destroy the domain controllers
+cd .. && eks-teardown.sh                                                # destroy EKS, VPC, NAT
+bin/aws-status.sh                                                       # confirm nothing is left
+```
+
+Rough running cost is about $0.45/hour with both DCs, which is about $11/day if left up. A few hours a day keeps a lease well inside the budget.
+
+Settings:
+
+| Where | Setting |
+|---|---|
+| `.envrc` | `AWS_REGION`, `EKS_CLUSTER_NAME`, `EKS_NODE_*` |
+| `target-cluster/flux/ad-loadtest-infra.yaml` | `ad_dc_count` (1 or 2), `ad_instance_type`, `ad_user_count` |
+| `target-cluster/apps/inputs/apps.yaml` | chart values; `dc.host` is DC1's fixed IP, `10.0.0.10` in the default VPC |
+
+---
+
+The rest of this README is the mac-k8s template's general guide.
+
 # Template for deploying K8s Cluster
 
 This repository contains the template for deploying a K8s cluster on a MacBook. Use this repository template to create a new repository and follow the instructions below to deploy a K8s cluster. It can also be used to deploy to a OpenShift CRC cluster running on a MacBook or an OpenShift hosted cluster.
