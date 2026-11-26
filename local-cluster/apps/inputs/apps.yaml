@@ -274,3 +274,51 @@
 #             values:
 #               nr-k8s-otel-collector:
 #                 cluster: ${clusterName} # Without the otel suffix, so its data can be told apart from the otel collectors'
+
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: apps
+  namespace: flux-system
+spec:
+  type: Static
+  defaultValues:
+    apps:
+      # AD authentication load tester: Samba AD DC, JMeter web controller, InfluxDB and Grafana, from the pc-dae
+      # AD-loadtest repository's Helm chart. Its git token is read from Vault at apps/ad-loadtest/adloadtest-git-token,
+      # written by deploy-apps.sh from GITHUB_TOKEN_ADLOADTEST_READ in ~/.bash_creds.sh, so there are no secrets here.
+      # Add ad-loadtest.${local_dns} and ad-loadtest-grafana.${local_dns} to /etc/hosts.
+      - name: ad-loadtest
+        namespace: ad-loadtest
+        source:
+          sourceGitServer: github.com
+          sourceGitHubOrg: pc-dae
+          sourceGitHubRepo: AD-loadtest
+          sourceBranch: main
+          sourceSecret: adloadtest-git-token
+        secrets:
+          adloadtest-git-token:
+            password: ${GITHUB_TOKEN_ADLOADTEST_READ}
+            username: git
+        releases:
+          - name: ad-loadtest
+            chart: ./charts/ad-loadtest
+            timeout: 10m
+            valuesFiles:
+              - ./charts/ad-loadtest/values.yaml
+            values:
+              samba:
+                image:
+                  repository: paulcarltondae/ad-loadtest-samba-dc
+                  tag: "0.1.0"
+              controller:
+                image:
+                  repository: paulcarltondae/ad-loadtest-jmeter
+                  tag: "0.1.0"
+                grafanaUrl: https://ad-loadtest-grafana.${dnsSuffix}
+              ingress:
+                enabled: true
+                className: ${ingressClassName:=nginx}
+                hosts:
+                  controller: ad-loadtest.${dnsSuffix}
+                  grafana: ad-loadtest-grafana.${dnsSuffix}
