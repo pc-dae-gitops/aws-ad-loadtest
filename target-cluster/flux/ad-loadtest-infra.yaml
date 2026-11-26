@@ -35,10 +35,13 @@ spec:
     name: ad-loadtest
   postBuild:
     substitute:
-      # Domain controllers, 1 or 2; their instance type; and the users seeded, which must match the app's users.count
+      # Domain controllers, 1 or 2, and their instance type
       ad_dc_count: "2"
       ad_instance_type: t3.medium
+      # Test data, must match the app's users.count, users.roleGroups and users.nestDepth
       ad_user_count: "500"
+      ad_role_groups: "200"
+      ad_nest_depth: "8"
     substituteFrom:
       - kind: ConfigMap
         name: tf-config
