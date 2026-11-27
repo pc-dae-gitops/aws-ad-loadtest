@@ -69,7 +69,7 @@ Settings:
 |---|---|
 | `.envrc` | `AWS_REGION`, `EKS_CLUSTER_NAME`, `EKS_NODE_*` |
 | `target-cluster/flux/ad-loadtest-infra.yaml` | `ad_dc_count` (1 or 2), `ad_instance_type`, `ad_user_count` |
-| `target-cluster/apps/inputs/apps.yaml` | chart values; `dc.host` is DC1's fixed IP, `10.0.0.10` in the default VPC |
+| `target-cluster/apps/inputs/apps.yaml` | chart values; the DCs come from `dc_ips` in the Terraform outputs Secret (`dc.hostsSecretKey`), DC metrics are scraped from each DC, `generators.replicas` adds load generators |
 
 ---
 
