@@ -35,9 +35,15 @@ spec:
               samba:
                 enabled: false
               dc:
-                # DC1's fixed private IP: host 10 of the first private subnet of the default EKS VPC, 10.0.0.0/16,
-                # see the AD-loadtest infra/aws/ad dc_ip_offset variable
-                host: 10.0.0.10
+                # All the domain controllers' fixed private IPs, comma separated, from the Terraform outputs
+                # (dc_ips in the ad-loadtest-ad Secret). Load is spread over them
+                hostsSecretKey: dc_ips
+              # Scrape the Telegraf agent on each DC for the dashboard's Windows panels and run comparisons
+              dcMetrics:
+                enabled: true
+              # Extra JMeter servers to spread runs over; one generator manages a few hundred logins a second
+              generators:
+                replicas: 0
               secrets:
                 existingSecret: ad-loadtest-ad
               users:
@@ -45,7 +51,7 @@ spec:
               controller:
                 image:
                   repository: paulcarltondae/ad-loadtest-jmeter
-                  tag: "0.2.0"
+                  tag: "0.3.0"
                 grafanaUrl: https://ad-loadtest-grafana.${dnsSuffix}
               ingress:
                 enabled: true

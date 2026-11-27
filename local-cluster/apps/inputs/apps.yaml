@@ -310,11 +310,11 @@ spec:
               samba:
                 image:
                   repository: paulcarltondae/ad-loadtest-samba-dc
-                  tag: "0.2.0"
+                  tag: "0.3.0"
               controller:
                 image:
                   repository: paulcarltondae/ad-loadtest-jmeter
-                  tag: "0.2.0"
+                  tag: "0.3.0"
                 grafanaUrl: https://ad-loadtest-grafana.${dnsSuffix}
               ingress:
                 enabled: true

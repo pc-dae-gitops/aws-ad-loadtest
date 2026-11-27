@@ -42,6 +42,7 @@ spec:
       ad_user_count: "500"
       ad_role_groups: "200"
       ad_nest_depth: "8"
+      ad_computer_count: "100"
     substituteFrom:
       - kind: ConfigMap
         name: tf-config
