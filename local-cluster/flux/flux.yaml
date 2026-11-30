@@ -6,7 +6,7 @@ metadata:
 spec:
   interval: 5m0s
   ref:
-    branch: main
+    branch: external-vault-arc-runners
   secretRef:
     name: flux-system
   url: https://github.com/pc-dae-gitops/mac-k8s
