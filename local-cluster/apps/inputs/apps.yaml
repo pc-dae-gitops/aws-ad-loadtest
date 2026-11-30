@@ -284,7 +284,7 @@ spec:
   type: Static
   defaultValues:
     apps:
-      # AD authentication load tester: Samba AD DC, JMeter web controller, InfluxDB and Grafana, from the pc-dae
+      # AD authentication load tester: Samba AD DC, Micronaut/React controller with JMeter, PostgreSQL, Prometheus and Grafana, from the pc-dae
       # AD-loadtest repository's Helm chart. Its git token is read from Vault at apps/ad-loadtest/adloadtest-git-token,
       # written by deploy-apps.sh from GITHUB_TOKEN_ADLOADTEST_READ in ~/.bash_creds.sh, so there are no secrets here.
       # Add ad-loadtest.${local_dns} and ad-loadtest-grafana.${local_dns} to /etc/hosts.
