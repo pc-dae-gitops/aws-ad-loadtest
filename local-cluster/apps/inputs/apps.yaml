@@ -311,6 +311,10 @@ spec:
                 image:
                   repository: paulcarltondae/ad-loadtest-samba-dc
                   tag: "0.4.0"
+                # local-path volumes are on the Mac's /Users mount, which lacks the xattr and POSIX ACL support
+                # Samba AD needs, so the DC keeps its domain in emptyDir and re-provisions on restart.
+                persistence:
+                  enabled: false
               controller:
                 image:
                   repository: paulcarltondae/ad-loadtest-jmeter
