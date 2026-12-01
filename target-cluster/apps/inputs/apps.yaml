@@ -51,7 +51,7 @@ spec:
               controller:
                 image:
                   repository: paulcarltondae/ad-loadtest-jmeter
-                  tag: "0.5.1"
+                  tag: "0.5.2"
                 grafanaUrl: https://ad-loadtest-grafana.${dnsSuffix}
               ingress:
                 enabled: true
