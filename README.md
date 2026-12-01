@@ -45,7 +45,7 @@ This does the following:
    - This takes **about 30–45 minutes** after the cluster is up.
 5. The `ad-loadtest` app (`target-cluster/apps/inputs/apps.yaml`) waits for the Terraform-generated passwords, then starts.
 
-The UI and Grafana are on `ad-loadtest.<ingress IP>.nip.io` and `ad-loadtest-grafana.<ingress IP>.nip.io`. Access is restricted to this machine's IP.
+The UI and Grafana are on `ad-loadtest.<ingress IP>.sslip.io` and `ad-loadtest-grafana.<ingress IP>.sslip.io`. Access is restricted to this machine's IP.
 
 **Check what's running and costing money**, from the AD-loadtest repository:
 
