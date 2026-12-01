@@ -12,7 +12,7 @@ data:
   ingressClassName: "nginx"
   clusterName: "ad-loadtest"
   dnsSuffix: "40.180.42.218.nip.io"
-  clusterIP: ""
+  clusterIP: "172.20.224.41"
   scmType: "github"
   registry: "paulcarltondae"
   GitHubServer: "github.com"
