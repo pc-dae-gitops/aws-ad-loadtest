@@ -45,7 +45,7 @@ data:
   targetPath: "./target-cluster"
   # Comma separated CIDR blocks that can reach the ingress load balancer on cloud clusters, e.g. eks, by default this
   # machine's public IP address when setup.sh was last run
-  ingressSourceRanges: "81.154.168.210/32"
+  ingressSourceRanges: "95.148.181.254/32"
   # EKS clusters, the CIDR blocks of the VPC and VPCs peered with it, also allowed when ingressSourceRanges is set. In
   # them the ingress domain resolves to the load balancer's private IP addresses, see eks_ingress_private_dns in
   # bin/lib.sh. Not allowed to SSH to VMs, ssh_cidrs is ingressSourceRanges

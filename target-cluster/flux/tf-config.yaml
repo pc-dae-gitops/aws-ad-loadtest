@@ -16,7 +16,7 @@ data:
   owner_email: "paul.carlton@dae.mn"
   # Comma separated CIDR blocks allowed to SSH to VMs, the same as the ingress load balancer's, default this machine's
   # public IP address
-  ssh_cidrs: "81.154.168.210/32"
+  ssh_cidrs: "95.148.181.254/32"
   # The ingress domain's private hosted zone, associate an application's VPC with it, using
   # aws_route53_zone_association, so the ingress host names resolve to the load balancer's private IP addresses in it.
   # The VPC must be peered with the EKS cluster's, setup.sh allows peered VPCs to reach the load balancer
