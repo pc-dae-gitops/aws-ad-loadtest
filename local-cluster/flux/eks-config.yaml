@@ -19,7 +19,7 @@ data:
   # push this file to replace the nodes with a newer AMI, see eks-ami.sh
   node_ami_release_version: "1.36.5-20261119"
   # By default this machine's public IP address when setup.sh --target eks was last run, see eks_target_env
-  endpoint_public_access_cidrs: "81.154.168.210/32"
+  endpoint_public_access_cidrs: "95.148.181.254/32"
   owner_email: "paul.carlton@dae.mn"
   tf_state_bucket: "tfstate-389226935798-eu-west-1-ad-loadtest"
   tf_lock_table: "tfstate-lock-ad-loadtest"
